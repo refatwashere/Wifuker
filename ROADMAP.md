@@ -29,13 +29,13 @@ This document tracks work that may be performed in the future. Items are intenti
 - [ ] **Verify splash and icon packaging** — Test the branded startup assets from bundled executables.
 - [ ] **Verify background scaling** — Test the 1344×756 backdrop at small, standard, and large window sizes.
 - [ ] **Add in-window branding header** — Show the icon and project label consistently above operational controls.
-- [ ] **Add sample fixture checks to CI** — Confirm `ptw.cap` remains readable and stable.
+- [x] **Add sample fixture checks to CI** — Confirm `ptw.cap` remains readable and stable through automated tests.
 
 - [ ] **Verify passive discovery on Windows** — Test with Npcap and supported adapters.
 - [ ] **Verify passive discovery on Linux** — Test with local and monitor-capable interfaces.
 - [ ] **Verify passive capture on Windows** — Confirm PCAP creation and frame matching.
 - [ ] **Verify passive capture on Linux** — Confirm Scapy interface and privilege behavior.
-- [ ] **Add capture directory configuration** — Use OS application-data or user-data locations instead of the working directory.
+- [x] **Add capture directory configuration** — Use OS application-data or user-data locations instead of the working directory.
 - [ ] **Improve privilege detection** — Detect root, administrator, Npcap, and packet-capture capability before operations.
 - [ ] **Improve interface identification** — Distinguish Wi-Fi adapters from virtual, loopback, and Ethernet interfaces.
 - [ ] **Add Scapy availability diagnostics** — Show dependency and capture-backend errors clearly.

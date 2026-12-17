@@ -16,6 +16,16 @@ All notable work completed for Wifuker is documented here. Future work is tracke
 
 ---
 
+## Documentation and Project Tracking
+
+| Status | Change |
+|:---:|---|
+| ✅ | Added `.github/copilot-instructions.md` so future repository tasks keep the changelog and roadmap synchronized. |
+| ✅ | Recorded the visual-resource integration, sample fixture support, and project refinement in this changelog. |
+| ✅ | Recorded completed and remaining visual, packaging, testing, and platform work in the roadmap. |
+
+---
+
 ## Visual and Resource Integration
 
 | Status | Change |
@@ -28,6 +38,10 @@ All notable work completed for Wifuker is documented here. Future work is tracke
 | ✅ | Added a safe PTW sample-capture analysis action. |
 | ✅ | Added resource and sample provenance notes. |
 | ✅ | Included visual and sample resources in Windows and Linux PyInstaller builds. |
+| ✅ | Moved capture output from the working directory to the operating-system application-data directory. |
+| 🧪 | Headlessly verified GUI startup and loading of the 1344×756 main-window background. |
+| 🧪 | Added PTW sample-fixture tests; 9 tests pass in the local test suite. |
+| ✅ | Published the visual and project refinement as commit `bf6193e`. |
 
 ---
 
