@@ -1,0 +1,185 @@
+# Changelog
+
+> **Project:** Wifuker  
+> **Repository:** [github.com/refatwashere/Wifuker](https://github.com/refatwashere/Wifuker)  
+> **License:** MIT
+
+All notable work completed for Wifuker is documented here. Future work is tracked separately in [ROADMAP.md](ROADMAP.md).
+
+## Status Legend
+
+- ✅ Completed and verified
+- 🧪 Automated or local validation completed
+- ⚠️ Implemented but requiring hardware, platform, or live integration verification
+- ⏳ Planned
+- 🚫 Intentionally excluded
+
+---
+
+## Project Reconstruction
+
+### Project Direction
+
+| Status | Change |
+|:---:|---|
+| ✅ | Consolidated the original CLI, GUI, bundling, and architecture notes into [Wifuker Master Documentation.md](Wifuker%20Master%20Documentation.md). |
+| ✅ | Replaced the conflicting prototype direction with a cross-platform authorized Wi-Fi inventory and passive capture scope. |
+| ✅ | Removed deauthentication, handshake-forcing, credential guessing, and password-cracking functionality from the rebuilt project. |
+| ✅ | Documented that the project is for owned or explicitly authorized networks and isolated lab environments. |
+| 🚫 | Did not preserve or promote the original large unlicensed/unverified password-list artifact. |
+
+### Repository Structure
+
+| Status | Change |
+|:---:|---|
+| ✅ | Created a Python package under `wifuker/`. |
+| ✅ | Added `wifuker/main.py` as the application entry point. |
+| ✅ | Added `wifuker/main_window.py` for PyQt6 UI and worker-thread integration. |
+| ✅ | Added `wifuker/models.py` for typed application data. |
+| ✅ | Added `wifuker/services/network.py` for interface discovery, passive discovery, and capture. |
+| ✅ | Added `wifuker/services/__init__.py` for service exports. |
+| ✅ | Added a compatibility entry point at `wifuker_gui.py`. |
+| ✅ | Added a `tests/` package with initial unit coverage. |
+| ✅ | Added a `scripts/` directory for Linux and Windows build entry points. |
+| ✅ | Added `.github/workflows/ci.yml` for automated testing. |
+| ✅ | Added GitHub issue and pull-request templates. |
+
+---
+
+## Application Changes
+
+### Data and Models
+
+| Status | Change |
+|:---:|---|
+| ✅ | Added immutable `NetworkInfo` records containing SSID, BSSID, channel, signal, and security metadata. |
+| ✅ | Added immutable `OperationResult` records containing success state, messages, and optional output paths. |
+| ✅ | Added BSSID validation and normalization using a strict hexadecimal MAC-address pattern. |
+
+### Interface Discovery
+
+| Status | Change |
+|:---:|---|
+| ✅ | Added Scapy-based interface discovery. |
+| ✅ | Added interface selection to the desktop UI. |
+| ✅ | Added a fallback state for environments without detected interfaces. |
+
+### Passive Network Discovery
+
+| Status | Change |
+|:---:|---|
+| ✅ | Added beacon and probe-response frame scanning. |
+| ✅ | Added SSID, BSSID, channel, signal, and security extraction. |
+| ✅ | Added BSSID deduplicated network discovery. |
+| ✅ | Added hidden-network display as `<hidden>`. |
+| ✅ | Added timeout and thread-safe stop-event support. |
+| ✅ | Added incremental network updates to the GUI table. |
+
+### Passive Packet Capture
+
+| Status | Change |
+|:---:|---|
+| ✅ | Added capture selection by validated BSSID. |
+| ✅ | Added timeout-based passive packet collection. |
+| ✅ | Added matching for BSSID fields in captured frames. |
+| ✅ | Added PCAP output under `captures/`. |
+| ✅ | Added an operation result with capture count and output path. |
+| ✅ | Removed all frame transmission and deauthentication behavior. |
+
+### PyQt6 Interface
+
+| Status | Change |
+|:---:|---|
+| ✅ | Added a main window with interface, scan-duration, and capture-duration controls. |
+| ✅ | Added scan, stop, and capture-selected actions. |
+| ✅ | Added a five-column network table. |
+| ✅ | Added a progress bar and timestamped application log. |
+| ✅ | Added background `QThread` workers for scanning and capture operations. |
+| ✅ | Added Qt signals for status, progress, network discovery, and completion. |
+| ✅ | Added worker shutdown handling for window closure. |
+| ✅ | Added warning dialogs for missing interfaces and unselected networks. |
+
+### Safety and Process Handling
+
+| Status | Change |
+|:---:|---|
+| ✅ | Removed shell-command execution from network and capture operations. |
+| ✅ | Added strict BSSID validation before capture. |
+| ✅ | Added thread cancellation through `threading.Event`. |
+| ✅ | Added local capture-path management. |
+| ✅ | Documented the requirement for lawful, owned, or authorized testing. |
+
+---
+
+## Build and Distribution
+
+| Status | Change |
+|:---:|---|
+| ✅ | Added `requirements.txt` with PyQt6, Scapy, and pytest constraints. |
+| ✅ | Added `pyproject.toml` with package discovery and pytest configuration. |
+| ✅ | Added a console script entry point named `wifuker`. |
+| ✅ | Added a Windows PyInstaller build script. |
+| ✅ | Added a Linux PyInstaller build script. |
+| ✅ | Added `.gitignore` rules for virtual environments, captures, logs, secrets, archives, and vendored engine directories. |
+| ✅ | Added MIT licensing through `LICENSE`. |
+| ⚠️ | Packaging scripts exist but require clean-machine and platform-specific execution verification. |
+
+---
+
+## Documentation
+
+| Status | Change |
+|:---:|---|
+| ✅ | Replaced conflicting project documentation with one master specification. |
+| ✅ | Created a detailed installation and usage guide in `README.md`. |
+| ✅ | Documented project structure, dependencies, security, privacy, testing, and contribution rules. |
+| ✅ | Added this changelog. |
+| ✅ | Added a dedicated future roadmap and task tracker. |
+| ✅ | Added GitHub issue and pull-request templates. |
+
+---
+
+## Testing and Validation
+
+| Status | Change |
+|:---:|---|
+| 🧪 | Installed runtime and test dependencies in the project virtual environment. |
+| 🧪 | Added model and BSSID validation unit tests. |
+| 🧪 | Ran pytest: **7 tests passed**. |
+| 🧪 | Ran Python compilation for application and test sources successfully. |
+| 🧪 | Verified Pylance syntax for core network and GUI modules. |
+| 🧪 | Instantiated the PyQt main window headlessly. |
+| ⚠️ | Live packet capture remains unverified on an authorized physical or virtual network interface. |
+| ⚠️ | The environment reported no libpcap/Npcap provider during GUI smoke testing. |
+
+---
+
+## Repository and Publication
+
+| Status | Change |
+|:---:|---|
+| ✅ | Initialized a Git repository in the workspace. |
+| ✅ | Added the GitHub origin `https://github.com/refatwashere/Wifuker.git`. |
+| ✅ | Created and pushed the initial `main` branch commit. |
+| ✅ | Published commit `468681d — Build Wifuker passive Wi-Fi inventory application`. |
+| ✅ | Verified the published branch tracking: `main` → `origin/main`. |
+
+---
+
+## Files Removed or Excluded
+
+| Status | Change |
+|:---:|---|
+| ✅ | Removed the legacy root `Wifuker.py` prototype references from the active implementation. |
+| ✅ | Removed installer references for nonexistent Linux and Windows installer scripts. |
+| ✅ | Removed the original unproven `wordlist.txt` artifact. |
+| ✅ | Excluded third-party engine archives and directories from the project baseline. |
+| ✅ | Excluded generated captures, logs, virtual environments, archives, and executables. |
+
+## Public GitHub
+
+- [Repository](https://github.com/refatwashere/Wifuker)
+- [README](README.md)
+- [Master Documentation](Wifuker%20Master%20Documentation.md)
+- [Roadmap](ROADMAP.md)
+- [MIT License](LICENSE)

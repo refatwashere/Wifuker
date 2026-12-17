@@ -147,6 +147,12 @@ Before submitting changes:
 3. Test with a benign local or isolated lab adapter.
 4. Document any privilege or platform requirements.
 
+## Project History and Roadmap
+
+- [View the complete changelog](CHANGELOG.md)
+- [View completed work and future tasks](ROADMAP.md)
+- [Read the master project documentation](Wifuker%20Master%20Documentation.md)
+
 ## License
 
 MIT License. See [LICENSE](LICENSE).
