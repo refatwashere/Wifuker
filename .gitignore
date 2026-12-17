@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.env
+
+# Test and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Generated application data
+captures/
+logs/
+*.pcap
+*.cap
+
+# Third-party downloads and archives
+*.zip
+*.7z
+*.tgz
+*.tar
+*.gz
+*.exe
+aircrack-ng/
+hashcat/
+wordlist.txt
+
+# Never include local credentials or secrets
+.env*
+!.env.example

@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wifuker"
+dynamic = ["version"]
+description = "Authorized Wi-Fi inventory and passive packet capture desktop utility"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+dependencies = [
+    "PyQt6>=6.7,<7",
+    "scapy>=2.6,<3",
+]
+
+[project.scripts]
+wifuker = "wifuker.main:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "wifuker.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["wifuker*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

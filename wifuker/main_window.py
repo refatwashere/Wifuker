@@ -1,0 +1,248 @@
+from __future__ import annotations
+
+import threading
+import time
+from datetime import datetime
+from pathlib import Path
+
+from PyQt6.QtCore import QThread, pyqtSignal
+from PyQt6.QtGui import QAction
+from PyQt6.QtWidgets import (
+    QApplication,
+    QComboBox,
+    QFormLayout,
+    QHBoxLayout,
+    QLabel,
+    QMainWindow,
+    QMessageBox,
+    QProgressBar,
+    QPushButton,
+    QSpinBox,
+    QTableWidget,
+    QTableWidgetItem,
+    QTextEdit,
+    QVBoxLayout,
+    QWidget,
+)
+
+from wifuker.models import NetworkInfo, OperationResult
+from wifuker.services.network import list_interfaces, passive_capture, passive_scan
+
+
+class ScanWorker(QThread):
+    network_found = pyqtSignal(object)
+    status = pyqtSignal(str)
+    progress = pyqtSignal(int)
+    finished_scan = pyqtSignal(list)
+
+    def __init__(self, interface: str, timeout: float, stop_event: threading.Event):
+        super().__init__()
+        self.interface = interface
+        self.timeout = timeout
+        self.stop_event = stop_event
+
+    def run(self) -> None:
+        try:
+            self.status.emit("Scanning for beacon and probe-response frames...")
+            networks = passive_scan(
+                self.interface,
+                self.timeout,
+                self.stop_event,
+                lambda network: self.network_found.emit(network),
+            )
+            self.progress.emit(100)
+            self.finished_scan.emit(networks)
+        except Exception as exc:
+            self.status.emit(f"Scan failed: {exc}")
+            self.finished_scan.emit([])
+
+
+class CaptureWorker(QThread):
+    status = pyqtSignal(str)
+    completed = pyqtSignal(object)
+
+    def __init__(
+        self,
+        interface: str,
+        bssid: str,
+        timeout: float,
+        output_path: Path,
+        stop_event: threading.Event,
+    ):
+        super().__init__()
+        self.interface = interface
+        self.bssid = bssid
+        self.timeout = timeout
+        self.output_path = output_path
+        self.stop_event = stop_event
+
+    def run(self) -> None:
+        self.status.emit("Capturing passive packets for the selected BSSID...")
+        result = passive_capture(
+            self.interface,
+            self.bssid,
+            self.timeout,
+            self.output_path,
+            self.stop_event,
+        )
+        self.completed.emit(result)
+
+
+class WifukerMainWindow(QMainWindow):
+    def __init__(self) -> None:
+        super().__init__()
+        self.setWindowTitle("Wifuker")
+        self.resize(980, 680)
+        self.worker: QThread | None = None
+        self.stop_event = threading.Event()
+        self.networks: dict[str, NetworkInfo] = {}
+
+        central = QWidget()
+        self.setCentralWidget(central)
+        layout = QVBoxLayout(central)
+
+        form = QFormLayout()
+        self.interface = QComboBox()
+        self.interface.addItems(list_interfaces())
+        if self.interface.count() == 0:
+            self.interface.addItem("No interfaces found")
+        form.addRow("Interface", self.interface)
+
+        duration_row = QHBoxLayout()
+        self.scan_timeout = QSpinBox()
+        self.scan_timeout.setRange(1, 120)
+        self.scan_timeout.setValue(10)
+        self.capture_timeout = QSpinBox()
+        self.capture_timeout.setRange(1, 300)
+        self.capture_timeout.setValue(30)
+        duration_row.addWidget(QLabel("Scan seconds"))
+        duration_row.addWidget(self.scan_timeout)
+        duration_row.addWidget(QLabel("Capture seconds"))
+        duration_row.addWidget(self.capture_timeout)
+        form.addRow("Duration", duration_row)
+        layout.addLayout(form)
+
+        actions = QHBoxLayout()
+        self.scan_button = QPushButton("Scan")
+        self.stop_button = QPushButton("Stop")
+        self.capture_button = QPushButton("Capture Selected")
+        self.stop_button.setEnabled(False)
+        actions.addWidget(self.scan_button)
+        actions.addWidget(self.stop_button)
+        actions.addWidget(self.capture_button)
+        actions.addStretch()
+        layout.addLayout(actions)
+
+        self.table = QTableWidget(0, 5)
+        self.table.setHorizontalHeaderLabels(["SSID", "BSSID", "Channel", "Signal", "Security"])
+        self.table.horizontalHeader().setStretchLastSection(True)
+        self.table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
+        self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
+        layout.addWidget(self.table)
+
+        self.progress = QProgressBar()
+        self.progress.setRange(0, 100)
+        self.progress.setValue(0)
+        layout.addWidget(self.progress)
+
+        self.log = QTextEdit()
+        self.log.setReadOnly(True)
+        layout.addWidget(self.log)
+
+        self.scan_button.clicked.connect(self.start_scan)
+        self.stop_button.clicked.connect(self.stop_worker)
+        self.capture_button.clicked.connect(self.start_capture)
+
+        exit_action = QAction("Exit", self)
+        exit_action.triggered.connect(self.close)
+        self.menuBar().addAction(exit_action)
+
+    def append_log(self, message: str) -> None:
+        stamp = datetime.now().strftime("%H:%M:%S")
+        self.log.append(f"[{stamp}] {message}")
+
+    def set_running(self, running: bool) -> None:
+        self.scan_button.setEnabled(not running)
+        self.stop_button.setEnabled(running)
+        self.capture_button.setEnabled(not running)
+
+    def start_scan(self) -> None:
+        interface = self.interface.currentText()
+        if interface == "No interfaces found":
+            QMessageBox.warning(self, "No Interface", "No network interfaces were detected.")
+            return
+
+        self.stop_event = threading.Event()
+        self.networks.clear()
+        self.table.setRowCount(0)
+        self.progress.setValue(0)
+        self.set_running(True)
+        self.append_log("Starting passive scan.")
+
+        self.worker = ScanWorker(interface, float(self.scan_timeout.value()), self.stop_event)
+        self.worker.network_found.connect(self.add_network)
+        self.worker.status.connect(self.append_log)
+        self.worker.progress.connect(self.progress.setValue)
+        self.worker.finished_scan.connect(self.finish_scan)
+        self.worker.start()
+
+    def finish_scan(self, networks: list[NetworkInfo]) -> None:
+        self.set_running(False)
+        self.append_log(f"Scan complete. {len(networks)} network(s) found.")
+
+    def stop_worker(self) -> None:
+        self.stop_event.set()
+        self.append_log("Stop requested.")
+
+    def add_network(self, network: NetworkInfo) -> None:
+        self.networks[network.bssid] = network
+        row = self.table.rowCount()
+        self.table.insertRow(row)
+        values = [
+            network.ssid,
+            network.bssid,
+            str(network.channel) if network.channel is not None else "",
+            str(network.signal) if network.signal is not None else "",
+            network.security,
+        ]
+        for column, value in enumerate(values):
+            self.table.setItem(row, column, QTableWidgetItem(value))
+
+    def start_capture(self) -> None:
+        rows = self.table.selectionModel().selectedRows()
+        if not rows:
+            QMessageBox.warning(self, "No Network", "Select a network before capture.")
+            return
+
+        row = rows[0].row()
+        bssid = self.table.item(row, 1).text()
+        interface = self.interface.currentText()
+        timestamp = time.strftime("%Y%m%d-%H%M%S")
+        output_path = Path("captures") / f"{bssid.replace(':', '-')}-{timestamp}.pcap"
+
+        self.stop_event = threading.Event()
+        self.set_running(True)
+        self.append_log(f"Starting passive capture for {bssid}.")
+
+        self.worker = CaptureWorker(
+            interface,
+            bssid,
+            float(self.capture_timeout.value()),
+            output_path,
+            self.stop_event,
+        )
+        self.worker.status.connect(self.append_log)
+        self.worker.completed.connect(self.finish_capture)
+        self.worker.start()
+
+    def finish_capture(self, result: OperationResult) -> None:
+        self.set_running(False)
+        self.append_log(result.message)
+        if result.output_path:
+            self.append_log(f"Saved capture: {result.output_path}")
+
+    def closeEvent(self, event) -> None:
+        self.stop_event.set()
+        if self.worker is not None and self.worker.isRunning():
+            self.worker.wait(1000)
+        event.accept()

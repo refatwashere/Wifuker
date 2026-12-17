@@ -1,0 +1,149 @@
+# Wifuker Master Project Documentation
+
+## Product Summary
+
+Wifuker is an authorized Wi-Fi inventory and passive packet-capture desktop application for Windows and Linux. It discovers nearby networks, presents selected BSSID metadata, and saves passive packets associated with a selected network.
+
+The project deliberately excludes deauthentication, credential guessing, wordlist attacks, and external password-cracking integrations. This scope keeps the application useful for wireless administration and authorized defensive assessment without turning it into a credential-attack tool.
+
+## Architecture
+
+The application is divided into:
+
+- `wifuker/main.py`: PyQt application bootstrap.
+- `wifuker/main_window.py`: GUI, user actions, worker threads, and signals.
+- `wifuker/models.py`: immutable network and operation result types.
+- `wifuker/services/network.py`: interface discovery, passive beacon discovery, and passive capture.
+- `tests/`: unit tests for data types and input validation.
+- `scripts/`: platform packaging entry points.
+- `.github/workflows/ci.yml`: build and test automation.
+
+The GUI must not manipulate Scapy objects or worker threads directly. It invokes service functions through `QThread` subclasses and receives typed or primitive signals.
+
+## Data Model
+
+### NetworkInfo
+
+A `NetworkInfo` contains:
+
+- SSID.
+- BSSID.
+- Optional channel.
+- Optional signal level.
+- A security label when detectable.
+
+A hidden SSID is represented as `<hidden>` while retaining the BSSID.
+
+### OperationResult
+
+An `OperationResult` contains:
+
+- A success flag.
+- A user-readable message.
+- An optional local output path.
+
+## Passive Workflow
+
+### Interface Discovery
+
+The service obtains interfaces through Scapy. Interface names are passed to Scapy without shell expansion or string interpolation.
+
+### Network Discovery
+
+The scanner:
+
+1. Sniffs for beacon and probe-response frames.
+2. Extracts the SSID and BSSID.
+3. Extracts channel and signal metadata when available.
+4. Deduplicates networks by BSSID.
+5. Emits each newly discovered network through a callback.
+6. Stops after the configured timeout or stop event.
+
+The scan does not transmit frames.
+
+### Passive Capture
+
+The capture service:
+
+1. Validates the selected interface.
+2. Validates the BSSID format.
+3. Captures frames whose address fields match the BSSID.
+4. Stops after the timeout or stop event.
+5. Writes packets to `captures/` as a local PCAP file.
+6. Returns a structured result.
+
+The capture does not inject or deauthenticate traffic.
+
+## GUI Requirements
+
+The main window contains:
+
+- Interface selector.
+- Scan timeout.
+- Capture timeout.
+- Scan and stop controls.
+- Capturing control.
+- Network table.
+- Progress indicator.
+- Timestamped application log.
+
+Only one long-running worker should be active at a time. The stop control sets a thread-safe event. The window waits briefly for an active worker during shutdown.
+
+## Error Handling
+
+The application distinguishes:
+
+- No interfaces detected.
+- Missing adapter privileges.
+- Invalid BSSID input.
+- Scan timeout or cancellation.
+- Capture timeout or no matching packets.
+- Invalid or unwritable output path.
+- Scapy or operating-system capture failure.
+
+Each error should reach the GUI through a log or typed result, not an uncaught background-thread exception.
+
+## Security and Privacy
+
+- Use only on authorized networks.
+- Never upload captures automatically.
+- Store captures locally and securely.
+- Do not log unrelated sensitive payload contents.
+- Use argument-safe, shell-free service APIs.
+- Validate all file and network identifiers.
+- Apply least-privilege privileges only when packet capture requires them.
+
+## Packaging
+
+PyInstaller may bundle the Python runtime and application dependencies. The packaged application must:
+
+- Include PyQt6 and Scapy runtime dependencies.
+- Be tested on a clean supported operating system.
+- Create captures in a writable application or user data location.
+- Respect operating-system privilege prompts.
+- Avoid requiring the source virtual environment.
+
+## Testing
+
+Tests cover:
+
+- Network model construction.
+- Operation result construction.
+- Valid BSSID normalization.
+- Invalid BSSID rejection.
+
+Integration testing should use an isolated, locally controlled wireless network or virtual capture interface. Packaging tests should launch on clean Linux and Windows systems.
+
+## Implementation Status
+
+The current project provides:
+
+- Functional passive network discovery.
+- A PyQt6 desktop interface.
+- Passive packet capture for a selected BSSID.
+- Structured unit tests.
+- Packaging entry points.
+- Continuous-integration configuration.
+- Public repository documentation.
+
+It is not a credential-cracking, deauthentication, or automated penetration-testing framework.
