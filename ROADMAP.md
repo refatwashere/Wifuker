@@ -26,8 +26,8 @@ This document tracks work that may be performed in the future. Items are intenti
 
 ## P0 — Release Readiness
 
-- [ ] **Verify splash and icon packaging** — Test the branded startup assets from bundled executables.
-- [ ] **Verify background scaling** — Test the 1344×756 backdrop at small, standard, and large window sizes.
+- [x] **Verify splash and icon packaging** — The Windows bundle contains the icon, splash, QSS, background, and sample resources.
+- [ ] **Verify background scaling** — Test the 1344×756 backdrop at small, standard, and large window sizes in the packaged executable.
 - [ ] **Add in-window branding header** — Show the icon and project label consistently above operational controls.
 - [x] **Add sample fixture checks to CI** — Confirm `ptw.cap` remains readable and stable through automated tests.
 
@@ -43,7 +43,7 @@ This document tracks work that may be performed in the future. Items are intenti
 - [ ] **Improve capture validation** — Reject empty, corrupt, and unwritable captures before reporting success.
 - [ ] **Add end-to-end GUI test coverage** — Cover startup, interface selection, scan, stop, selection, and capture.
 - [ ] **Test clean virtual environments** — Verify installation and launch from a fresh environment.
-- [ ] **Test Windows packaging** — Produce and launch a PyInstaller package on a clean Windows machine.
+- [ ] **Test Windows packaging** — Verify the initial Windows package on a clean Windows machine and with Npcap installed.
 - [ ] **Test Linux packaging** — Produce and launch a PyInstaller package on a clean supported Linux distribution.
 - [ ] **Publish a first release** — Tag a stable release with assets and platform prerequisites.
 

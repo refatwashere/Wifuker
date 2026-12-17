@@ -121,7 +121,7 @@ python -m compileall -q wifuker tests wifuker_gui.py
 ### Windows
 
 ```powershell
-python -m pip install pyinstaller
+python -m pip install -r requirements.txt
 python scripts/build_windows.py
 ```
 

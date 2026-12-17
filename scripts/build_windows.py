@@ -8,6 +8,10 @@ def main() -> int:
     root = Path(__file__).resolve().parents[1]
     pyinstaller = shutil.which("pyinstaller")
     if pyinstaller is None:
+        candidate = Path(sys.executable).resolve().parent / "pyinstaller.exe"
+        if candidate.exists():
+            pyinstaller = str(candidate)
+    if pyinstaller is None:
         print("PyInstaller is not installed. Run: pip install pyinstaller")
         return 1
 
@@ -16,6 +20,10 @@ def main() -> int:
         "--name",
         "Wifuker",
         "--windowed",
+        "--icon",
+        str(root / "resources" / "icon.ico"),
+        "--clean",
+        "--noconfirm",
         "--add-data",
         f"Wifuker Master Documentation.md{';' if sys.platform == 'win32' else ':'}.",
         "--add-data",

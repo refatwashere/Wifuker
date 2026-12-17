@@ -16,6 +16,25 @@ All notable work completed for Wifuker is documented here. Future work is tracke
 
 ---
 
+## Windows Application Build
+
+| Status | Change |
+|:---:|---|
+| ✅ | Added PyInstaller to `requirements.txt` for reproducible Windows builds. |
+| ✅ | Installed PyInstaller in the project virtual environment. |
+| ✅ | Updated `scripts/build_windows.py` to resolve PyInstaller from virtual-environment or PATH locations. |
+| ✅ | Added explicit `.ico`, clean-build, and non-interactive PyInstaller arguments. |
+| ✅ | Built a Windows executable bundle at `dist/Wifuker/Wifuker.exe`. |
+| ✅ | Verified the executable size: 6,890,631 bytes. |
+| ✅ | Recorded executable SHA-256: `2AED0B8DA841B91907213091AB594145B0ABDF61251AFF801000B4C9D130BAD7`. |
+| ✅ | Verified resources and Samples in `dist/Wifuker/_internal/resources/` and `dist/Wifuker/_internal/Samples/`. |
+| ✅ | Launched the packaged executable and confirmed a Wifuker process remained active. |
+| 🧪 | Re-ran 9 unit tests and Python compilation successfully after the build-script change. |
+| ⚠️ | Live Windows packet capture remains unverified because Npcap/libpcap is unavailable in the build environment. |
+| ⚠️ | Clean-machine and long-session packaging validation remains pending. |
+
+---
+
 ## Documentation and Project Tracking
 
 | Status | Change |
