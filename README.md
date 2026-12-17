@@ -2,7 +2,7 @@
 
 Wifuker is a desktop Wi-Fi inventory and passive packet-capture utility built with Python, PyQt6, and Scapy.
 
-It is intended for authorized security assessments, wireless administration, and isolated lab environments. It passively discovers beacon and probe-response frames and captures packets associated with a selected BSSID. It does not transmit deauthentication frames, generate credential guesses, or invoke password-cracking engines.
+It is intended for authorized security assessments, wireless administration, and isolated lab environments. It passively discovers beacon and probe-response frames and captures packets associated with a selected BSSID. It does not transmit deauthentication frames or force handshakes. Optional offline use of locally installed Aircrack-ng or Hashcat requires an authorized capture, a wordlist, and explicit confirmation.
 
 ## Features
 
@@ -11,7 +11,8 @@ It is intended for authorized security assessments, wireless administration, and
 - SSID, BSSID, channel, signal, and security-type display.
 - Passive capture for a selected BSSID.
 - Branded startup splash, application icon, and dark network background.
-- Read-only PTW sample-capture analysis with no cracking integration.
+- Read-only PTW sample-capture analysis.
+- Optional Aircrack-ng or Hashcat execution from local binaries or PATH.
 - Background worker threads that keep the interface responsive.
 - Structured capture results and application logging.
 - Windows and Linux packaging scripts.
@@ -71,6 +72,76 @@ python wifuker_gui.py
 6. Review the generated `.pcap` file in the operating-system application-data `captures/` directory.
 
 A packet capture can contain sensitive metadata or traffic. Store captures securely and delete them when they are no longer needed.
+
+## Optional Aircrack-ng and Hashcat Usage
+
+Wifuker can run locally installed Aircrack-ng or Hashcat against an existing authorized capture. It does not download engines or wordlists and does not send deauthentication traffic or force a handshake.
+
+### Local Directory Layout
+
+Place local tools here. These directories are intentionally ignored by Git:
+
+```text
+engines/
+├── windows/
+│   ├── aircrack-ng/
+│   │   └── aircrack-ng.exe
+│   └── hashcat/
+│       ├── hashcat.exe
+│       └── OpenCL/
+└── linux/
+    ├── aircrack-ng/
+    │   └── aircrack-ng
+    └── hashcat/
+        └── hashcat
+```
+
+The app also discovers executables from the operating-system `PATH`. A local Windows executable may be placed directly in `engines/windows/`; a Linux executable may be placed directly in `engines/linux/`.
+
+### Prepare a Capture
+
+Use Wifuker for passive capture or provide an existing capture of an authorized network. Select the capture with **Browse Capture**. Select a licensed local wordlist with **Browse Wordlist**.
+
+### Run an Engine
+
+1. Place a valid capture and wordlist on the local machine.
+2. Select the capture and wordlist in Wifuker.
+3. Select Aircrack-ng or Hashcat.
+4. Confirm that you have authorization.
+5. Confirm the external-engine prompt.
+
+Aircrack-ng is run with:
+
+```text
+aircrack-ng -w <wordlist> <capture>
+```
+
+Hashcat is run as a dictionary attack for the supported WPA/WPA2 capture mode:
+
+```text
+hashcat -m 22000 <capture> <wordlist> --status
+```
+
+Hashcat capture compatibility depends on the installed Hashcat version and the capture format. Convert or export only valid authorized captures before running Hashcat.
+
+### Git and Distribution Rules
+
+The following are excluded locally and from Git:
+
+- `engines/`
+- `aircrack-ng/`
+- `hashcat/`
+- `.exe` and engine archives.
+- `wordlist.txt`, `*.dict`, and operator-provided wordlists.
+
+PyInstaller packaging will include `engines/` only when that local directory exists. GitHub releases should not publish engines or wordlists unless their licenses and redistribution terms explicitly permit it.
+
+### Safety Boundary
+
+- Do not use packet injection or deauthentication with this project.
+- Do not point the engine at an unauthorized network or capture.
+- Do not distribute generated credentials or private captures.
+- Treat any recovered credential as sensitive data.
 
 ## Project Structure
 
@@ -140,7 +211,8 @@ PyInstaller output is written to `dist/`. Packaging is not a substitute for test
 - Interface and BSSID values are validated before packet operations.
 - Passive captures remain in the local OS application-data `captures/` directory.
 - Captures and logs can contain private information and should not be uploaded by default.
-- The application does not include a wordlist or password-cracking workflow.
+- The application does not include a wordlist or bundled password-cracking engine.
+- Any local engine or wordlist must be supplied, licensed, and maintained by the operator.
 
 ## Contributing
 

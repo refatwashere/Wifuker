@@ -21,6 +21,8 @@ def main() -> int:
         "resources:resources",
         "--add-data",
         "Samples:Samples",
+        "--add-data",
+        "engines:engines",
         str(root / "wifuker_gui.py"),
     ]
     return subprocess.call(command, cwd=root)

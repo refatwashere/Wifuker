@@ -9,10 +9,13 @@ from PyQt6.QtCore import Qt, QThread, pyqtSignal, QStandardPaths
 from PyQt6.QtGui import QAction, QIcon, QPainter, QPixmap
 from PyQt6.QtWidgets import (
     QApplication,
+    QCheckBox,
     QComboBox,
+    QFileDialog,
     QFormLayout,
     QHBoxLayout,
     QLabel,
+    QLineEdit,
     QMainWindow,
     QMessageBox,
     QProgressBar,
@@ -27,6 +30,7 @@ from PyQt6.QtWidgets import (
 
 from wifuker.models import NetworkInfo, OperationResult
 from wifuker.resources import resource_path
+from wifuker.services.engines import discover_engine, run_engine
 from wifuker.services.network import analyze_capture, list_interfaces, passive_capture, passive_scan
 
 
@@ -111,6 +115,26 @@ class CaptureWorker(QThread):
         self.completed.emit(result)
 
 
+class EngineWorker(QThread):
+    status = pyqtSignal(str)
+    completed = pyqtSignal(object)
+
+    def __init__(self, engine, capture_path: Path, wordlist_path: Path):
+        super().__init__()
+        self.engine = engine
+        self.capture_path = capture_path
+        self.wordlist_path = wordlist_path
+
+    def run(self) -> None:
+        result = run_engine(
+            self.engine,
+            self.capture_path,
+            self.wordlist_path,
+            lambda line: self.status.emit(line),
+        )
+        self.completed.emit(result)
+
+
 class WifukerMainWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
@@ -144,6 +168,36 @@ class WifukerMainWindow(QMainWindow):
         duration_row.addWidget(self.capture_timeout)
         form.addRow("Duration", duration_row)
         layout.addLayout(form)
+
+        engine_form = QFormLayout()
+        self.capture_path = QLineEdit()
+        capture_browse = QPushButton("Browse Capture")
+        capture_row = QHBoxLayout()
+        capture_row.addWidget(self.capture_path)
+        capture_row.addWidget(capture_browse)
+        engine_form.addRow("Capture", capture_row)
+
+        self.wordlist_path = QLineEdit()
+        wordlist_browse = QPushButton("Browse Wordlist")
+        wordlist_row = QHBoxLayout()
+        wordlist_row.addWidget(self.wordlist_path)
+        wordlist_row.addWidget(wordlist_browse)
+        engine_form.addRow("Wordlist", wordlist_row)
+
+        self.engine_choice = QComboBox()
+        self.engine_choice.addItems(["Aircrack-ng", "Hashcat"])
+        engine_form.addRow("Engine", self.engine_choice)
+
+        self.authorized_check = QCheckBox("I have authorization to test this capture")
+        engine_form.addRow("Authorization", self.authorized_check)
+
+        self.engine_button = QPushButton("Run Selected Engine")
+        engine_form.addRow("Action", self.engine_button)
+        layout.addLayout(engine_form)
+
+        capture_browse.clicked.connect(self.choose_capture)
+        wordlist_browse.clicked.connect(self.choose_wordlist)
+        self.engine_button.clicked.connect(self.run_selected_engine)
 
         actions = QHBoxLayout()
         self.scan_button = QPushButton("Scan")
@@ -200,6 +254,74 @@ class WifukerMainWindow(QMainWindow):
         self.scan_button.setEnabled(not running)
         self.stop_button.setEnabled(running)
         self.capture_button.setEnabled(not running)
+        self.engine_button.setEnabled(not running)
+
+    def choose_capture(self) -> None:
+        path, _ = QFileDialog.getOpenFileName(
+            self,
+            "Select Capture",
+            "",
+            "Packet captures (*.pcap *.cap);;All files (*.*)",
+        )
+        if path:
+            self.capture_path.setText(path)
+
+    def choose_wordlist(self) -> None:
+        path, _ = QFileDialog.getOpenFileName(
+            self,
+            "Select Wordlist",
+            "",
+            "Text files (*.txt *.dict);;All files (*.*)",
+        )
+        if path:
+            self.wordlist_path.setText(path)
+
+    def run_selected_engine(self) -> None:
+        if not self.authorized_check.isChecked():
+            QMessageBox.warning(
+                self,
+                "Authorization Required",
+                "Confirm that you have authorization before running an external engine.",
+            )
+            return
+
+        capture = Path(self.capture_path.text().strip())
+        wordlist = Path(self.wordlist_path.text().strip())
+        if not capture.is_file():
+            QMessageBox.warning(self, "Capture Missing", "Select an existing capture file.")
+            return
+        if not wordlist.is_file():
+            QMessageBox.warning(self, "Wordlist Missing", "Select an existing wordlist file.")
+            return
+
+        engine_name = "aircrack-ng" if self.engine_choice.currentIndex() == 0 else "hashcat"
+        engine = discover_engine(engine_name)
+        if engine is None:
+            QMessageBox.warning(
+                self,
+                "Engine Not Found",
+                f"{engine_name} was not found in PATH or the local engines directory.",
+            )
+            return
+
+        confirm = QMessageBox.question(
+            self,
+            "Run External Engine",
+            f"Run {engine_name} against the selected authorized capture?",
+        )
+        if confirm != QMessageBox.StandardButton.Yes:
+            return
+
+        self.set_running(True)
+        self.append_log(f"Starting {engine_name}: {engine.executable}")
+        self.worker = EngineWorker(engine, capture, wordlist)
+        self.worker.status.connect(self.append_log)
+        self.worker.completed.connect(self.finish_engine)
+        self.worker.start()
+
+    def finish_engine(self, result) -> None:
+        self.set_running(False)
+        self.append_log(result.message)
 
     def start_scan(self) -> None:
         interface = self.interface.currentText()

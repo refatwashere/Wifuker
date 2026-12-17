@@ -35,6 +35,28 @@ All notable work completed for Wifuker is documented here. Future work is tracke
 
 ---
 
+## Optional External Engine Integration
+
+| Status | Change |
+|:---:|---|
+| ✅ | Added optional local Aircrack-ng and Hashcat discovery from PATH or `engines/windows|linux`. |
+| ✅ | Added shell-free argument-list execution for engine processes. |
+| ✅ | Added capture and wordlist file selectors to the PyQt interface. |
+| ✅ | Added explicit authorization checkbox and confirmation dialog before engine start. |
+| ✅ | Added Aircrack-ng command construction using `-w <wordlist> <capture>`. |
+| ✅ | Added Hashcat command construction using mode `22000`, capture, wordlist, and `--status`. |
+| ✅ | Added `engines/`, engine folders, executables, archives, and wordlist patterns to Git exclusions. |
+| ✅ | Added Windows and Linux build inclusion for optional local engine directories. |
+| ✅ | Updated repository instructions, README, master documentation, and safety scope. |
+| 🧪 | Added engine unit tests; 14 project tests pass overall. |
+| ✅ | Rebuilt the Windows executable after engine integration; size is 6,896,121 bytes. |
+| ✅ | Recorded rebuilt executable SHA-256: `BF1B4F288FCF172FF97FDA5C070EDF65C6FBF32A8B8E268232766B6B4E35F639`. |
+| ✅ | Verified the packaged app launches and Git ignores all engine and wordlist locations. |
+| ⚠️ | Live engine execution remains unverified because no local binaries or operator-provided wordlist are present. |
+| ⚠️ | No engine binary or wordlist was committed or added to GitHub. |
+
+---
+
 ## Documentation and Project Tracking
 
 | Status | Change |

@@ -30,6 +30,8 @@ def main() -> int:
         f"resources{';' if sys.platform == 'win32' else ':'}resources",
         "--add-data",
         f"Samples{';' if sys.platform == 'win32' else ':'}Samples",
+        "--add-data",
+        f"engines{';' if sys.platform == 'win32' else ':'}engines",
         str(root / "wifuker_gui.py"),
     ]
     return subprocess.call(command, cwd=root)

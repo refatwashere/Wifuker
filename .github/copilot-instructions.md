@@ -24,13 +24,21 @@ At the end of each task:
 
 ## Project scope
 
-Wifuker is a passive Wi-Fi inventory and authorized packet-capture application.
+Wifuker is a passive Wi-Fi inventory and authorized packet-capture application with optional local Aircrack-ng and Hashcat execution.
 
-Do not add or document:
+Continue to prohibit:
 
 - Deauthentication transmission.
 - Handshake forcing.
-- Password guessing or cracking.
-- Aircrack-ng or Hashcat credential workflows.
-- Wordlist distribution.
+- Automatic credential or handshake preparation.
+- Bundled or remotely distributed Aircrack-ng, Hashcat, or wordlist artifacts.
+- Wordlist downloads or credential-cracking automation outside explicit user selection.
 - Undisclosed capture upload or remote control.
+
+Optional engine integration must:
+
+- Require an existing authorized capture and wordlist.
+- Require explicit user confirmation.
+- Discover engines from local folders or PATH only.
+- Use argument-list subprocess execution without shell mode.
+- Never download or include engine binaries in Git.

@@ -38,7 +38,9 @@ logs/
 *.exe
 aircrack-ng/
 hashcat/
+engines/
 wordlist.txt
+*.dict
 
 # Never include local credentials or secrets
 .env*

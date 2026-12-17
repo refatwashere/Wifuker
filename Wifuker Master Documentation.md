@@ -4,7 +4,7 @@
 
 Wifuker is an authorized Wi-Fi inventory and passive packet-capture desktop application for Windows and Linux. It discovers nearby networks, presents selected BSSID metadata, and saves passive packets associated with a selected network.
 
-The project deliberately excludes deauthentication, credential guessing, wordlist attacks, and external password-cracking integrations. This scope keeps the application useful for wireless administration and authorized defensive assessment without turning it into a credential-attack tool.
+The project excludes deauthentication and handshake forcing. Optional credential testing is available only through explicit, local, authorized Aircrack-ng or Hashcat execution. Engines and wordlists are never downloaded or distributed by the repository.
 
 ## Visual and Resource Layer
 
@@ -136,6 +136,29 @@ PyInstaller may bundle the Python runtime and application dependencies. The pack
 - Respect operating-system privilege prompts.
 - Avoid requiring the source virtual environment.
 
+## Optional Local Engine Integration
+
+Wifuker discovers optional engines through:
+
+- `engines/windows/aircrack-ng/aircrack-ng.exe`.
+- `engines/windows/hashcat/hashcat.exe`.
+- `engines/linux/aircrack-ng/aircrack-ng`.
+- `engines/linux/hashcat/hashcat`.
+- The operating-system `PATH`.
+
+The GUI requires:
+
+- An existing capture file.
+- An existing local wordlist.
+- An explicit authorization checkbox.
+- A confirmation dialog before process start.
+
+Aircrack-ng receives capture and wordlist paths as separate subprocess arguments. Hashcat receives mode `22000`, the capture, the wordlist, and status mode. Commands use argument lists and never enable shell interpretation.
+
+The engine directories, executables, archives, and wordlists are excluded through `.gitignore` and must not be committed or redistributed without appropriate licenses.
+
+The integration does not download engines, download wordlists, transmit frames, force handshakes, or enable deauthentication.
+
 ## Testing
 
 Tests cover:
@@ -159,4 +182,4 @@ The current project provides:
 - Continuous-integration configuration.
 - Public repository documentation.
 
-It is not a credential-cracking, deauthentication, or automated penetration-testing framework.
+It is not a deauthentication or automated penetration-testing framework. Credential-testing operations require explicit capture and wordlist selection, authorization confirmation, and local third-party engines.

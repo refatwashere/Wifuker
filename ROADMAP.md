@@ -26,6 +26,7 @@ This document tracks work that may be performed in the future. Items are intenti
 
 ## P0 — Release Readiness
 
+- [x] **Integrate optional external engine controls** — Aircrack-ng and Hashcat launch from explicit local capture and wordlist selections.
 - [x] **Verify splash and icon packaging** — The Windows bundle contains the icon, splash, QSS, background, and sample resources.
 - [ ] **Verify background scaling** — Test the 1344×756 backdrop at small, standard, and large window sizes in the packaged executable.
 - [ ] **Add in-window branding header** — Show the icon and project label consistently above operational controls.
@@ -44,6 +45,9 @@ This document tracks work that may be performed in the future. Items are intenti
 - [ ] **Add end-to-end GUI test coverage** — Cover startup, interface selection, scan, stop, selection, and capture.
 - [ ] **Test clean virtual environments** — Verify installation and launch from a fresh environment.
 - [ ] **Test Windows packaging** — Verify the initial Windows package on a clean Windows machine and with Npcap installed.
+- [ ] **Test local Aircrack-ng execution** — Use an operator-provided authorized capture and licensed local wordlist.
+- [ ] **Test local Hashcat execution** — Use an operator-provided compatible capture and licensed local wordlist.
+- [x] **Package local engines without Git inclusion** — Build configuration includes `engines/` while `.gitignore` excludes engine and wordlist artifacts.
 - [ ] **Test Linux packaging** — Produce and launch a PyInstaller package on a clean supported Linux distribution.
 - [ ] **Publish a first release** — Tag a stable release with assets and platform prerequisites.
 
