@@ -26,6 +26,11 @@ This document tracks work that may be performed in the future. Items are intenti
 
 ## P0 — Release Readiness
 
+- [ ] **Verify splash and icon packaging** — Test the branded startup assets from bundled executables.
+- [ ] **Verify background scaling** — Test the 1344×756 backdrop at small, standard, and large window sizes.
+- [ ] **Add in-window branding header** — Show the icon and project label consistently above operational controls.
+- [ ] **Add sample fixture checks to CI** — Confirm `ptw.cap` remains readable and stable.
+
 - [ ] **Verify passive discovery on Windows** — Test with Npcap and supported adapters.
 - [ ] **Verify passive discovery on Linux** — Test with local and monitor-capable interfaces.
 - [ ] **Verify passive capture on Windows** — Confirm PCAP creation and frame matching.

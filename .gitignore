@@ -24,6 +24,10 @@ captures/
 logs/
 *.pcap
 *.cap
+!Samples/*.pcap
+!Samples/*.cap
+*.ivs
+!Samples/*.ivs
 
 # Third-party downloads and archives
 *.zip

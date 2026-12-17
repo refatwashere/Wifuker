@@ -10,6 +10,8 @@ It is intended for authorized security assessments, wireless administration, and
 - Passive Wi-Fi network discovery.
 - SSID, BSSID, channel, signal, and security-type display.
 - Passive capture for a selected BSSID.
+- Branded startup splash, application icon, and dark network background.
+- Read-only PTW sample-capture analysis with no cracking integration.
 - Background worker threads that keep the interface responsive.
 - Structured capture results and application logging.
 - Windows and Linux packaging scripts.
@@ -66,7 +68,7 @@ python wifuker_gui.py
 3. Set the scan timeout and start a passive scan.
 4. Select a discovered network.
 5. Set the capture timeout and capture passive packets for the selected BSSID.
-6. Review the generated `.pcap` file in the `captures/` directory.
+6. Review the generated `.pcap` file in the operating-system application-data `captures/` directory.
 
 A packet capture can contain sensitive metadata or traffic. Store captures securely and delete them when they are no longer needed.
 
@@ -77,10 +79,14 @@ wifuker/
 ├── main.py                 # Application entry point
 ├── main_window.py          # PyQt6 window and worker integration
 ├── models.py               # Application data types
+├── capture.py              # Capture summary data
+├── resources.py            # Source and bundle resource resolution
 └── services/
     └── network.py          # Passive discovery and capture services
 tests/
 .github/workflows/ci.yml
+resources/                 # Icons, splash, background, and Qt theme
+Samples/                   # Passive packet fixture and format documentation
 scripts/build_windows.py
 scripts/build_linux.py
 pyproject.toml
@@ -132,7 +138,7 @@ PyInstaller output is written to `dist/`. Packaging is not a substitute for test
 
 - No shell commands are used for network operations.
 - Interface and BSSID values are validated before packet operations.
-- Passive captures remain in the local `captures/` directory.
+- Passive captures remain in the local OS application-data `captures/` directory.
 - Captures and logs can contain private information and should not be uploaded by default.
 - The application does not include a wordlist or password-cracking workflow.
 
@@ -150,6 +156,7 @@ Before submitting changes:
 ## Project History and Roadmap
 
 - [View the complete changelog](CHANGELOG.md)
+- [Review available visual and sample resources](resources/README.md)
 - [View completed work and future tasks](ROADMAP.md)
 - [Read the master project documentation](Wifuker%20Master%20Documentation.md)
 

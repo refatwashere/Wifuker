@@ -18,6 +18,10 @@ def main() -> int:
         "--windowed",
         "--add-data",
         f"Wifuker Master Documentation.md{';' if sys.platform == 'win32' else ':'}.",
+        "--add-data",
+        f"resources{';' if sys.platform == 'win32' else ':'}resources",
+        "--add-data",
+        f"Samples{';' if sys.platform == 'win32' else ':'}Samples",
         str(root / "wifuker_gui.py"),
     ]
     return subprocess.call(command, cwd=root)

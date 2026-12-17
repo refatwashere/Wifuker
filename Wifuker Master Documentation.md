@@ -6,6 +6,19 @@ Wifuker is an authorized Wi-Fi inventory and passive packet-capture desktop appl
 
 The project deliberately excludes deauthentication, credential guessing, wordlist attacks, and external password-cracking integrations. This scope keeps the application useful for wireless administration and authorized defensive assessment without turning it into a credential-attack tool.
 
+## Visual and Resource Layer
+
+The application uses the following resources:
+
+- `resources/icon.png` and `resources/icon.ico` for application identity.
+- `resources/splash.png` for startup presentation.
+- `resources/background.jpeg` as a subdued operational window backdrop.
+- `resources/style.qss` for widgets, tables, logs, controls, and the dark theme.
+- `Samples/ptw.cap` for passive packet-summary analysis.
+- `Samples/test.ivs` as a legacy format fixture without active IVS cracking support.
+
+`wifuker/resources.py` resolves these paths from source execution and PyInstaller bundle execution. Linux and Windows build scripts include the `resources/` and `Samples/` directories.
+
 ## Architecture
 
 The application is divided into:

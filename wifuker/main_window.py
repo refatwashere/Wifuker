@@ -5,8 +5,8 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from PyQt6.QtCore import QThread, pyqtSignal
-from PyQt6.QtGui import QAction
+from PyQt6.QtCore import Qt, QThread, pyqtSignal, QStandardPaths
+from PyQt6.QtGui import QAction, QIcon, QPainter, QPixmap
 from PyQt6.QtWidgets import (
     QApplication,
     QComboBox,
@@ -26,7 +26,30 @@ from PyQt6.QtWidgets import (
 )
 
 from wifuker.models import NetworkInfo, OperationResult
-from wifuker.services.network import list_interfaces, passive_capture, passive_scan
+from wifuker.resources import resource_path
+from wifuker.services.network import analyze_capture, list_interfaces, passive_capture, passive_scan
+
+
+class WifukerCentralWidget(QWidget):
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        background_path = resource_path("resources/background.jpeg")
+        self.background = QPixmap(str(background_path)) if background_path.exists() else QPixmap()
+
+    def paintEvent(self, event) -> None:
+        painter = QPainter(self)
+        painter.fillRect(self.rect(), self.palette().window().color())
+        if not self.background.isNull():
+            scaled = self.background.scaled(
+                self.size(),
+                Qt.AspectRatioMode.KeepAspectByExpanding,
+                Qt.TransformationMode.SmoothTransformation,
+            )
+            x = (self.width() - scaled.width()) // 2
+            y = (self.height() - scaled.height()) // 2
+            painter.setOpacity(0.16)
+            painter.drawPixmap(x, y, scaled)
+        super().paintEvent(event)
 
 
 class ScanWorker(QThread):
@@ -97,7 +120,7 @@ class WifukerMainWindow(QMainWindow):
         self.stop_event = threading.Event()
         self.networks: dict[str, NetworkInfo] = {}
 
-        central = QWidget()
+        central = WifukerCentralWidget()
         self.setCentralWidget(central)
         layout = QVBoxLayout(central)
 
@@ -153,9 +176,21 @@ class WifukerMainWindow(QMainWindow):
         self.stop_button.clicked.connect(self.stop_worker)
         self.capture_button.clicked.connect(self.start_capture)
 
+        icon_path = resource_path("resources/icon.png")
+        if icon_path.exists():
+            self.setWindowIcon(QIcon(str(icon_path)))
+
+        style_path = resource_path("resources/style.qss")
+        if style_path.exists():
+            self.setStyleSheet(style_path.read_text(encoding="utf-8"))
+
         exit_action = QAction("Exit", self)
         exit_action.triggered.connect(self.close)
         self.menuBar().addAction(exit_action)
+
+        sample_action = QAction("Analyze PTW Sample", self)
+        sample_action.triggered.connect(self.analyze_ptw_sample)
+        self.menuBar().addAction(sample_action)
 
     def append_log(self, message: str) -> None:
         stamp = datetime.now().strftime("%H:%M:%S")
@@ -218,7 +253,9 @@ class WifukerMainWindow(QMainWindow):
         bssid = self.table.item(row, 1).text()
         interface = self.interface.currentText()
         timestamp = time.strftime("%Y%m%d-%H%M%S")
-        output_path = Path("captures") / f"{bssid.replace(':', '-')}-{timestamp}.pcap"
+        app_data = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppLocalDataLocation)
+        capture_dir = Path(app_data) / "captures" if app_data else Path.cwd() / "captures"
+        output_path = capture_dir / f"{bssid.replace(':', '-')}-{timestamp}.pcap"
 
         self.stop_event = threading.Event()
         self.set_running(True)
@@ -240,6 +277,21 @@ class WifukerMainWindow(QMainWindow):
         self.append_log(result.message)
         if result.output_path:
             self.append_log(f"Saved capture: {result.output_path}")
+
+    def analyze_ptw_sample(self) -> None:
+        sample_path = resource_path("Samples/ptw.cap")
+        if not sample_path.exists():
+            QMessageBox.information(self, "Sample Not Found", "The PTW sample capture is not available.")
+            return
+
+        summary = analyze_capture(sample_path)
+        QMessageBox.information(
+            self,
+            "Capture Analysis",
+            f"File: {sample_path.name}\nPackets: {summary.packet_count}\n"
+            f"Dot11 frames: {summary.dot11_count}\nBSSIDs: {summary.bssid_count}\n"
+            f"Format: {summary.format_name}",
+        )
 
     def closeEvent(self, event) -> None:
         self.stop_event.set()

@@ -17,6 +17,10 @@ def main() -> int:
         "--windowed",
         "--add-data",
         "Wifuker Master Documentation.md:.",
+        "--add-data",
+        "resources:resources",
+        "--add-data",
+        "Samples:Samples",
         str(root / "wifuker_gui.py"),
     ]
     return subprocess.call(command, cwd=root)

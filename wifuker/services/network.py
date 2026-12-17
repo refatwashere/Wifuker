@@ -2,11 +2,12 @@ from __future__ import annotations
 
 import re
 import threading
-from collections.abc import Callable, Iterable
+from collections.abc import Callable
 from pathlib import Path
 
 from scapy.all import Dot11, Dot11Beacon, Dot11Elt, Dot11ProbeResp, get_if_list, sniff, wrpcap
 
+from wifuker.capture import CaptureSummary
 from wifuker.models import NetworkInfo, OperationResult
 
 _BSSID_PATTERN = re.compile(r"^(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$")
@@ -24,19 +25,25 @@ def list_interfaces() -> list[str]:
 
 
 def security_name(packet: object) -> str:
-    if not isinstance(packet, Dot11Beacon):
-        if isinstance(packet, Dot11ProbeResp):
-            packet = packet
-        else:
-            return "Unknown"
+    if not isinstance(packet, (Dot11Beacon, Dot11ProbeResp)):
+        return "Unknown"
 
     try:
-        dot11elt = packet[Dot11Elt]
-        rsn = dot11elt.find("RSN")
-        vendor = dot11elt.find("vendor_specific")
-        if rsn:
+        element = packet.getlayer(Dot11Elt)
+        has_rsn = False
+        has_wpa = False
+        while isinstance(element, Dot11Elt):
+            if element.ID == 48:
+                has_rsn = True
+            if element.ID == 221:
+                payload = bytes(element.info)
+                if b"P\x00\xf2\x04" in payload:
+                    has_wpa = True
+            element = element.payload if isinstance(element.payload, Dot11Elt) else None
+
+        if has_rsn:
             return "WPA2/WPA3"
-        if vendor:
+        if has_wpa:
             return "WPA/WPA2"
         return "Open"
     except Exception:
@@ -45,11 +52,11 @@ def security_name(packet: object) -> str:
 
 def _channel(packet: object) -> int | None:
     try:
-        current = packet
-        while isinstance(current, Dot11Elt):
-            if current.ID == 3 and len(current.info) == 1:
-                return int(current.info[0])
-            current = current.payload
+        element = packet.getlayer(Dot11Elt)
+        while isinstance(element, Dot11Elt):
+            if element.ID == 3 and len(element.info) == 1:
+                return int(element.info[0])
+            element = element.payload if isinstance(element.payload, Dot11Elt) else None
     except Exception:
         pass
     return None
@@ -147,3 +154,34 @@ def passive_capture(
     output_path.parent.mkdir(parents=True, exist_ok=True)
     wrpcap(str(output_path), packets)
     return OperationResult(True, f"Captured {len(packets)} passive packets.", str(output_path))
+
+
+def analyze_capture(path: Path) -> CaptureSummary:
+    """Return non-destructive packet and BSSID counts for a PCAP-compatible file."""
+    if not path.exists():
+        raise FileNotFoundError(f"Capture does not exist: {path}")
+
+    packet_count = 0
+    dot11_count = 0
+    bssids: set[str] = set()
+
+    from scapy.utils import PcapReader
+
+    reader = PcapReader(str(path))
+    try:
+        for packet in reader:
+            packet_count += 1
+            dot11 = packet.getlayer(Dot11) if hasattr(packet, "getlayer") else None
+            if dot11 is not None:
+                dot11_count += 1
+                if getattr(dot11, "addr3", None):
+                    bssids.add(str(dot11.addr3).lower())
+    finally:
+        reader.close()
+
+    return CaptureSummary(
+        packet_count=packet_count,
+        dot11_count=dot11_count,
+        bssid_count=len(bssids),
+        format_name="PCAP-compatible",
+    )

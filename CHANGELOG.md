@@ -16,6 +16,21 @@ All notable work completed for Wifuker is documented here. Future work is tracke
 
 ---
 
+## Visual and Resource Integration
+
+| Status | Change |
+|:---:|---|
+| ✅ | Integrated `resources/icon.png` and `resources/icon.ico` for application identity. |
+| ✅ | Added `resources/splash.png` startup splash handling. |
+| ✅ | Added `resources/background.jpeg` as a subtle main-window backdrop. |
+| ✅ | Applied `resources/style.qss` for the dark operational interface. |
+| ✅ | Added a resource resolver supporting source and PyInstaller bundle layouts. |
+| ✅ | Added a safe PTW sample-capture analysis action. |
+| ✅ | Added resource and sample provenance notes. |
+| ✅ | Included visual and sample resources in Windows and Linux PyInstaller builds. |
+
+---
+
 ## Project Reconstruction
 
 ### Project Direction
@@ -145,7 +160,7 @@ All notable work completed for Wifuker is documented here. Future work is tracke
 |:---:|---|
 | 🧪 | Installed runtime and test dependencies in the project virtual environment. |
 | 🧪 | Added model and BSSID validation unit tests. |
-| 🧪 | Ran pytest: **7 tests passed**. |
+| 🧪 | Ran pytest: **9 tests passed**, including the PTW sample-capture fixture. |
 | 🧪 | Ran Python compilation for application and test sources successfully. |
 | 🧪 | Verified Pylance syntax for core network and GUI modules. |
 | 🧪 | Instantiated the PyQt main window headlessly. |
