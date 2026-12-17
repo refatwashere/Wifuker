@@ -40,6 +40,7 @@ This document tracks work that may be performed in the future. Items are intenti
 - [ ] **Improve privilege detection** — Detect root, administrator, Npcap, and packet-capture capability before operations.
 - [ ] **Improve interface identification** — Distinguish Wi-Fi adapters from virtual, loopback, and Ethernet interfaces.
 - [ ] **Add Scapy availability diagnostics** — Show dependency and capture-backend errors clearly.
+- [x] **Fix packaged splash startup crash** — Startup exceptions are captured and Scapy discovery failures no longer escape constructor initialization.
 - [ ] **Fix live worker cancellation behavior** — Verify stop events, thread teardown, and interface cleanup under long captures.
 - [ ] **Improve capture validation** — Reject empty, corrupt, and unwritable captures before reporting success.
 - [ ] **Add end-to-end GUI test coverage** — Cover startup, interface selection, scan, stop, selection, and capture.

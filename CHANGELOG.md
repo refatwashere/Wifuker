@@ -35,6 +35,22 @@ All notable work completed for Wifuker is documented here. Future work is tracke
 
 ---
 
+## Packaged Startup Crash Fix
+
+| Status | Change |
+|:---:|---|
+| ✅ | Added startup exception logging for packaged application failures. |
+| ✅ | Protected Scapy interface discovery with an exception fallback. |
+| ✅ | Added constructor fallback so missing capture backends return an empty interface list instead of crashing. |
+| ✅ | Rebuilt and launched the Windows executable after splash startup. |
+| ✅ | Verified the rebuilt executable remained running after the splash and main window appeared. |
+| ✅ | Verified no startup exception log was created after successful launch. |
+| ✅ | Rebuilt executable size: 6,897,271 bytes. |
+| ✅ | Recorded rebuilt executable SHA-256: `9CAE6281A7283BB2C35B0994E7682B70F5CA290ED49E833BE1EE3E5490073074`. |
+| ⚠️ | Visual confirmation of the live window still depends on the interactive desktop session. |
+
+---
+
 ## Optional External Engine Integration
 
 | Status | Change |

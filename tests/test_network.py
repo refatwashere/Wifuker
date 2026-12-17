@@ -1,6 +1,14 @@
 import pytest
 
-from wifuker.services.network import normalize_bssid
+from wifuker.services.network import list_interfaces, normalize_bssid
+
+
+def test_list_interfaces_returns_empty_when_scapy_fails(monkeypatch):
+    monkeypatch.setattr(
+        "wifuker.services.network.get_if_list",
+        lambda: (_ for _ in ()).throw(RuntimeError("capture backend unavailable")),
+    )
+    assert list_interfaces() == []
 
 
 def test_normalize_bssid_accepts_valid_address():

@@ -21,7 +21,11 @@ def normalize_bssid(value: str) -> str:
 
 
 def list_interfaces() -> list[str]:
-    return sorted(name for name in get_if_list() if name)
+    try:
+        interfaces = get_if_list()
+    except Exception:
+        return []
+    return sorted(name for name in interfaces if name)
 
 
 def security_name(packet: object) -> str:
