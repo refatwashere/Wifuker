@@ -1,11 +1,12 @@
 from __future__ import annotations
 
+import os
 import re
 import threading
 from collections.abc import Callable
 from pathlib import Path
 
-from scapy.all import Dot11, Dot11Beacon, Dot11Elt, Dot11ProbeResp, get_if_list, sniff, wrpcap
+from scapy.all import Dot11, Dot11Beacon, Dot11Elt, Dot11ProbeResp, conf, get_if_list, sniff, wrpcap
 
 from wifuker.capture import CaptureSummary
 from wifuker.models import NetworkInfo, OperationResult
@@ -20,12 +21,64 @@ def normalize_bssid(value: str) -> str:
     return value
 
 
+def _windows_wlan_interfaces() -> list[str]:
+    try:
+        interfaces = conf.ifaces.values()
+    except Exception:
+        return []
+
+    names: list[str] = []
+    markers = ("wi-fi", "wifi", "wlan", "wireless", "802.11")
+    exclusions = (
+        "virtual", "hosted", "wi-fi direct", "filter",
+        "nativewifi", "wfp", "packet scheduler", "lightweight",
+    )
+    for interface in interfaces:
+        name = str(getattr(interface, "name", "") or "")
+        description = str(getattr(interface, "description", "") or "")
+        text = f"{name} {description}".lower()
+        if any(exclusion in text for exclusion in exclusions):
+            continue
+        if any(marker in text for marker in markers):
+            names.append(name or description)
+    return sorted(set(name for name in names if name))
+
+
+def resolve_interface(interface_name: str) -> str:
+    if not interface_name:
+        return interface_name
+
+    try:
+        for interface in conf.ifaces.values():
+            name = str(getattr(interface, "name", "") or "")
+            description = str(getattr(interface, "description", "") or "")
+            if interface_name in (name, description):
+                network_name = getattr(interface, "network_name", None)
+                return str(network_name or interface_name)
+    except Exception:
+        pass
+    return interface_name
+
+
 def list_interfaces() -> list[str]:
+    if os.name == "nt":
+        windows_interfaces = _windows_wlan_interfaces()
+        if windows_interfaces:
+            return windows_interfaces
+
     try:
         interfaces = get_if_list()
     except Exception:
         return []
-    return sorted(name for name in interfaces if name)
+
+    if os.name == "nt":
+        return sorted(name for name in interfaces if name)
+
+    markers = ("wlan", "wi-fi", "wifi", "wlp", "wlx")
+    return sorted({
+        name for name in interfaces
+        if name and any(marker in name.lower() for marker in markers)
+    })
 
 
 def security_name(packet: object) -> str:
@@ -108,6 +161,7 @@ def passive_scan(
             discovered[bssid] = network
             on_network(network)
 
+    interface = resolve_interface(interface)
     sniff(
         iface=interface,
         prn=handle_packet,
@@ -144,6 +198,7 @@ def passive_capture(
             if any(address and address.lower() == target for address in addresses):
                 packets.append(packet)
 
+    interface = resolve_interface(interface)
     sniff(
         iface=interface,
         prn=handle_packet,

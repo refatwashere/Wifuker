@@ -46,7 +46,7 @@ class WifukerCentralWidget(QWidget):
         if not self.background.isNull():
             scaled = self.background.scaled(
                 self.size(),
-                Qt.AspectRatioMode.KeepAspectByExpanding,
+                Qt.AspectRatioMode.KeepAspectRatioByExpanding,
                 Qt.TransformationMode.SmoothTransformation,
             )
             x = (self.width() - scaled.width()) // 2
@@ -152,8 +152,12 @@ class WifukerMainWindow(QMainWindow):
         self.interface = QComboBox()
         self.interface.addItems(list_interfaces())
         if self.interface.count() == 0:
-            self.interface.addItem("No interfaces found")
-        form.addRow("Interface", self.interface)
+            self.interface.addItem("No WLAN interface found")
+        interface_row = QHBoxLayout()
+        interface_row.addWidget(self.interface, 1)
+        self.refresh_interface_button = QPushButton("Refresh")
+        interface_row.addWidget(self.refresh_interface_button)
+        form.addRow("WLAN Interface", interface_row)
 
         duration_row = QHBoxLayout()
         self.scan_timeout = QSpinBox()
@@ -198,6 +202,7 @@ class WifukerMainWindow(QMainWindow):
         capture_browse.clicked.connect(self.choose_capture)
         wordlist_browse.clicked.connect(self.choose_wordlist)
         self.engine_button.clicked.connect(self.run_selected_engine)
+        self.refresh_interface_button.clicked.connect(self.refresh_interfaces)
 
         actions = QHBoxLayout()
         self.scan_button = QPushButton("Scan")
@@ -323,9 +328,19 @@ class WifukerMainWindow(QMainWindow):
         self.set_running(False)
         self.append_log(result.message)
 
+    def refresh_interfaces(self) -> None:
+        self.interface.clear()
+        interfaces = list_interfaces()
+        if interfaces:
+            self.interface.addItems(interfaces)
+            self.append_log(f"Found {len(interfaces)} WLAN interface(s).")
+        else:
+            self.interface.addItem("No WLAN interface found")
+            self.append_log("No WLAN interface found. Check Wi-Fi and Npcap.")
+
     def start_scan(self) -> None:
         interface = self.interface.currentText()
-        if interface == "No interfaces found":
+        if interface == "No interfaces found" or interface == "No WLAN interface found":
             QMessageBox.warning(self, "No Interface", "No network interfaces were detected.")
             return
 

@@ -32,13 +32,13 @@ This document tracks work that may be performed in the future. Items are intenti
 - [ ] **Add in-window branding header** — Show the icon and project label consistently above operational controls.
 - [x] **Add sample fixture checks to CI** — Confirm `ptw.cap` remains readable and stable through automated tests.
 
-- [ ] **Verify passive discovery on Windows** — Test with Npcap and supported adapters.
+- [ ] **Verify passive discovery on Windows** — `Wi-Fi` is now friendly; live capture requires Npcap and compatible WLAN hardware.
 - [ ] **Verify passive discovery on Linux** — Test with local and monitor-capable interfaces.
 - [ ] **Verify passive capture on Windows** — Confirm PCAP creation and frame matching.
 - [ ] **Verify passive capture on Linux** — Confirm Scapy interface and privilege behavior.
 - [x] **Add capture directory configuration** — Use OS application-data or user-data locations instead of the working directory.
 - [ ] **Improve privilege detection** — Detect root, administrator, Npcap, and packet-capture capability before operations.
-- [ ] **Improve interface identification** — Distinguish Wi-Fi adapters from virtual, loopback, and Ethernet interfaces.
+- [x] **Improve interface identification** — Windows WLAN adapters now display friendly names such as `Wi-Fi` and resolve to Scapy NPF identifiers; virtual, loopback, and Ethernet entries are excluded.
 - [ ] **Add Scapy availability diagnostics** — Show dependency and capture-backend errors clearly.
 - [x] **Fix packaged splash startup crash** — Startup exceptions are captured and Scapy discovery failures no longer escape constructor initialization.
 - [ ] **Fix live worker cancellation behavior** — Verify stop events, thread teardown, and interface cleanup under long captures.

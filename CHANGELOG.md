@@ -35,6 +35,23 @@ All notable work completed for Wifuker is documented here. Future work is tracke
 
 ---
 
+## WLAN Interface Selection
+
+| Status | Change |
+|:---:|---|
+| ✅ | Replaced raw Windows NPF GUIDs with friendly WLAN adapter names. |
+| ✅ | Verified the Windows selector shows `Wi-Fi` instead of device GUID strings. |
+| ✅ | Added mapping from friendly `Wi-Fi` name to Scapy NPF device identifier. |
+| ✅ | Filtered virtual, hosted, filter-driver, QoS, and Wi-Fi Direct entries. |
+| ✅ | Added a Refresh control for adapter rediscovery. |
+| ✅ | Added the `WLAN Interface` label and fallback `No WLAN interface found`. |
+| ✅ | Fixed the Qt background aspect-ratio enum that prevented repeated window painting. |
+| ✅ | Verified the final packaged executable remains running without a startup log. |
+| 🧪 | Added interface mapping tests; 16 project tests pass. |
+| ⚠️ | Live monitor-mode and 802.11 capture support still requires Npcap and a compatible adapter. |
+
+---
+
 ## Packaged Startup Crash Fix
 
 | Status | Change |
